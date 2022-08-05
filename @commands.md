@@ -66,4 +66,4 @@ This works for any directive, including `@include`, and run blocks, which can us
 
 See [[Variables]] for info on making your tasks dynamic.
 
-See [[Tempates and metadata]] for info on re-using tasks between projects.
+See [[Templates and metadata]] for info on re-using tasks between projects.
