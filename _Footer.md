@@ -1,0 +1,1 @@
+Copyright [Brett Terpstra](https://brettterpstra.com) (MIT License)
