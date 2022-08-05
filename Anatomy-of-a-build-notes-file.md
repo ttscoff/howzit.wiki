@@ -6,6 +6,10 @@ If there are files that match the "build*" pattern that should not be recognized
 
 The topics of the notes are delineated by Markdown headings, level 2 or higher, with the heading being the title of the topic. I split all of mine apart with h2s. For example, a short one from the little website I was working on yesterday:
 
+    # Project title
+
+    Project summary.
+
     ## Build
 
     gulp js: compiles and minifies all js to dist/js/main.min.js
