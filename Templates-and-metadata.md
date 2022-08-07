@@ -41,9 +41,9 @@ Then, in a `buildnotes.md` file in your project, you could include at the top of
 
     # My Project...
 
-If you only want to include certain topics from a template file, use the format `template_name[topic]` or include multiple topics separated by commas: `template_name[topic 1, topic 2]`. You can also use `*` as a wildcard, where `template_name[build*]` would include topics "Build" and "Build and Run".
+If you only want to include certain topics from a template file, use the format `template_name[topic]` or include multiple topics separated by pipes: `template_name[topic 1 | topic 2]`. You can also use `*` as a wildcard, where `template_name[build*]` would include topics "Build" and "Build and Run".
 
-If a topic in the current project's build note has an identical name to a template topic, the local topic takes precedence. This allows you to include a template but modify just a part of it by duplicating the topic title.
+If a topic in the current project's build note has an identical name to a template topic, the local topic takes precedence. This allows you to include a template but modify just a part of it by duplicating the topic title. When viewing your build notes, topics included from templates are prefixed with the template name. You do not need to include the prefix to override a topic.
 
 Templates can include other templates with a `template:` key at the top of the template.
 
