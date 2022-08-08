@@ -20,35 +20,59 @@ Other options:
 
     Usage: howzit [OPTIONS] [TOPIC]
 
-    Show build notes for the current project (buildnotes.md). Include a topic name to see just that topic, or no argument to display all.
+    Show build notes for the current project (buildnotes.md).
+      Include a topic name to see just that topic, or no argument to display all.
 
     Options:
-        -c, --create                     Create a skeleton build note in the current working directory
-        -e, --edit                       Edit buildnotes file in current working directory
-                    using $EDITOR
-            --grep PATTERN               Display sections matching a search pattern
-        -L, --list-completions           List topics for completion
-        -l, --list                       List available topics
+      Behavior:
+
+            --ask                        Request confirmation for all tasks when running a topic
+            --default                    Answer all prompts with default response
         -m, --matching TYPE              Topics matching type
                                          (partial, exact, fuzzy, beginswith)
             --multiple TYPE              Multiple result handling
-                                         (first, all, choose)
-        -R, --list-runnable              List topics containing @ directives (verbose)
+                                         (first, best, all, choose, default choose)
+        -u, --[no-]upstream              Traverse up parent directories for additional build notes
+
+      Listing:
+
+        -L, --list-completions           List topics for completion
+        -l, --list                       List available topics
+        -R, --list-runnable [PATTERN]    List topics containing @ directives (verbose)
+        -T, --task-list                  List topics containing @ directives (completion-compatible)
+            --templates                  List available templates
+            --title-only                 Output title only
+
+      Commands:
+
+        -c, --create                     Create a skeleton build note in the current working directory
+            --edit-template NAME         Create or edit a template
+            --config-get [KEY]           Display the configuration settings or setting for a specific key
+            --config-set KEY=VALUE       Set a config value (must be a valid key)
+            --edit-config                Edit configuration file using editor (subl)
+        -e, --edit                       Edit buildnotes file in current working directory using editor (subl)
+            --grep PATTERN               Display sections matching a search pattern
         -r, --run                        Execute @run, @open, and/or @copy commands for given topic
         -s, --select                     Select topic from menu
-        -T, --task-list                  List topics containing @ directives (completion-compatible)
-        -t, --title                      Output title with build notes
-        -q, --quiet                      Silence info message
-            --verbose                    Show all messages
-        -u, --[no-]upstream              Traverse up parent directories for additional build notes
-            --show-code                  Display the content of fenced run blocks
-        -w, --wrap COLUMNS               Wrap to specified width (default 80, 0 to disable)
-            --edit-config                Edit configuration file using default $EDITOR
-            --title-only                 Output title only
-            --templates                  List available templates
+
+      Formatting:
+
             --[no-]color                 Colorize output (default on)
+            --header-format TYPE         Formatting style for topic titles (border, block)
             --[no-]md-highlight          Highlight Markdown syntax (default on), requires mdless or mdcat
             --[no-]pager                 Paginate output (default on)
+            --show-code                  Display the content of fenced run blocks
+        -t, --title                      Output title with build notes
+        -w, --wrap COLUMNS               Wrap to specified width (default 80, 0 to disable)
+
+      Logging:
+
+        -d, --debug                      Show debug messages (and all messages)
+        -q, --quiet                      Silence info message
+            --verbose                    Show all messages
+
+      Misc:
+
         -h, --help                       Display this screen
         -v, --version                    Display version number
-            --default                    Answer all prompts with default response
+
