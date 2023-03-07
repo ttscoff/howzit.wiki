@@ -36,3 +36,8 @@ Fallbacks can also be defined in the placeholder:
     @run(rake ${myvar:clobber package})
 
 Named variables are populated positionally, so if you have two variables named and the first one has a default value, and then you call the topic with only one variable, it's the first name that will have the value assigned (overriding the default). If you want to assign the second variable, you have to provide two arguments on the command line.
+
+## Passing Variables With @include
+
+Variables can be passed when using `@include()` directives by adding square brackets at the end of the include topic title. So if I were going to call the above example from within another topic, I would use `@include(Test [rspec])`. Arguments are separated by commas. You can also use variables within the square brackets, so if the parent topic had already defined a variable (or set it in front matter), you could use `@include(Test [${default_test}])`.
+
