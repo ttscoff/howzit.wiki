@@ -45,3 +45,7 @@ Named variables are populated positionally, so if you have two variables named a
 Variables can be passed when using `@include()` directives by adding square brackets at the end of the include topic title. So if I were going to call the above example from within another topic, I would use `@include(Test [rspec])`. Arguments are separated by commas. You can also use variables within the square brackets, so if the parent topic had already defined a variable (or set it in front matter), you could use `@include(Test [${default_test}])`.
 
 A big thing that this allows is the creation of reusable topics that perform a specific function which can be included by multiple parent topics. Changing the parameters of the `@include` directive within the parent topic will change the behavior of the nested snippet.
+
+## Mixing With Metadata
+
+Metadata defined at the top of a build note file becomes available as `${NAME}` as well as `[%NAME]`. Arguments passed on the command line take precedence over metadata when populating `${NAME}` syntax placeholders, but if there is no correlating argument passed, the metadata value will be used.
