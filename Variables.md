@@ -35,6 +35,8 @@ Fallbacks can also be defined in the placeholder:
     ## Test (myvar)
     @run(rake ${myvar:clobber package})
 
+Now when the "Test" topic is run (or displayed) and no arguments are passed after `--`, it will default to `clobber package`. If an argument is passed, it replaces the default.
+
 Named variables are populated positionally, so if you have two variables named and the first one has a default value, and then you call the topic with only one variable, it's the first name that will have the value assigned (overriding the default). If you want to assign the second variable, you have to provide two arguments on the command line.
 
 ## Passing Variables With @include
