@@ -22,6 +22,7 @@ When defining a topic you can add variable names in parenthesis after the topic 
     ## Test (var1, var2)
     @run(cp "${var1}" "${var2}")
 
+Variable names must be alphanumeric characters with no spaces or hyphens (underscores ok). Multiple variables are separated by commas.
 
 ## Default Values
 
