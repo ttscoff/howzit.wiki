@@ -1,3 +1,41 @@
+### 2.0.34
+
+2023-03-07 09:13
+
+#### NEW
+
+- --hook command for macOS to copy a link to the build note to
+- --yes flag will answer yes to all prompts when executing
+- --force flag will continue executing directives after an error
+- Use TOPIC_TITLE (var1, var2) to have access to ${var1} ${var2} in text and scripts, populated with positional variables on the command line
+- Add a default (fallback) value to any variable placeholder with ${var_name:default value}
+
+#### IMPROVED
+
+- Sort options in help output
+- Use os-agnostic copy function for --hook
+- Rename link title for --hook
+- Paginate output of --templates
+- Add ctrl-a/d bindings to fzf menu for select/deselect all
+- Code cleanup
+- If a topic runs multiple directives, stop processing them if one returns a non-zero exit status
+- A non-zero exit status on a run directive will stop processing additional directives
+- A little extra output formatting, more descriptive results logging
+- When using fzf chooser, make matching exact to avoid running multiple topics
+
+#### FIXED
+
+- Error on --edit-config
+- Fzf preview empty
+- --templates attempting to create new build note
+- Fix handling of paths when the same as note_file
+- --grep function regression
+- Avoid reading upstream files multiple times
+- Template metadata inheritence
+- Formatting of --help and --version commands
+- Color template formatting of task output
+- Fail to partial match include commands after running fzf
+
 ### 2.0.18
 
 2022-08-08 04:28

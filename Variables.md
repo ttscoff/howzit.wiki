@@ -12,3 +12,27 @@ Then you would run it on the command line using:
 This would execute the command as `./myscript.sh -x arg\ 1 arg2`.
 
 Placeholders can be used in both commands and run blocks. If a placeholder doesn't have an argument supplied, it's not replaced (e.g. leaves `$2` in the command).
+
+Numeric placeholders can also have default (fallback) values assigned in the case that no argument is provided when running. To do so, refer to them with the syntax `${1:DEFAULT VALUE}`. See below for more details.
+
+## Named Variables
+
+When defining a topic you can add variable names in parenthesis after the topic title. These will be populated in order from parameters passed after `--` on the command line. They can be referred to with `${NAME}` in your scripts or in the Markdown text.
+
+    ## Test (var1, var2)
+    @run(cp "${var1}" "${var2}")
+
+
+## Default Values
+
+You can set a default (fallback) value for any variable definition or placeholder, making it optional, by appending ':DEFAULT'. For example, if you defined a variable `myvar` and wanted it to populate with a default value if none was provided on the command line, you would use:
+
+    ## Test (myvar:clobber package)
+    @run(rake ${myvar})
+
+Fallbacks can also be defined in the placeholder:
+
+    ## Test (myvar)
+    @run(rake ${myvar:clobber package})
+
+Named variables are populated positionally, so if you have two variables named and the first one has a default value, and then you call the topic with only one variable, it's the first name that will have the value assigned (overriding the default). If you want to assign the second variable, you have to provide two arguments on the command line.
