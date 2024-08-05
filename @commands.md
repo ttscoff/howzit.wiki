@@ -2,7 +2,7 @@ You can include commands that can be executed by howzit. Commands start at the b
 
 - `@run(COMMAND)`
 
-    The command in parenthesis will be executed as is from the current directory of the shell
+    The command in parenthesis will be executed as is from the current directory of the shell. The environment variable $HOWZIT_SCRIPTS is set to `~/.config/howzit/scripts`, so if you store scripts needed by your build notes in that directory, you can call them with `$HOWZIT_SCRIPTS/myscript.sh`
 - `@copy(TEXT)`
 
     On macOS this will copy the text within the parenthesis to the clipboard. An easy way to offer a shortcut to a longer build command while still allowing it to be edited prior to execution.
@@ -57,6 +57,8 @@ Example:
     ```
 
 Multiple blocks can be included in a topic. @commands take priority over code blocks and will be run first if they exist in the same topic.
+
+The environment variable $HOWZIT_SCRIPTS is set to `~/.config/howzit/scripts`, so if you store scripts needed by your build notes in that directory, you can call them with `$HOWZIT_SCRIPTS/myscript.sh` or however the block's hashbang processor references environment variables.
 
 ## Requiring Confirmation
 
