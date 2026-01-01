@@ -10,7 +10,6 @@
 * [[Configuration]]
 * [[Theming]]
 * [[Shell integration]]
-* [[buildprivate]]
 * [[Similar projects]]
 * [[Recent Changes]]
 
