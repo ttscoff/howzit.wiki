@@ -1,0 +1,393 @@
+# Conditional Blocks (@if/@unless)
+
+Howzit supports conditional blocks using `@if` and `@unless` directives. This allows you to conditionally include or exclude content, tasks, and directives based on variable values, environment variables, metadata, or special conditions.
+
+## Syntax
+
+Conditional blocks use `@if` or `@unless` on their own line, followed by a condition, then the content to conditionally include, and ending with `@end`:
+
+```
+@if CONDITION
+content here
+@end
+
+@unless CONDITION
+content here
+@end
+```
+
+The condition is evaluated, and if true (for `@if`) or false (for `@unless`), the content between the directive and `@end` is included. Otherwise, it is excluded.
+
+## Nested Blocks
+
+Conditional blocks can be nested. The first `@end` applies to the last `@if` or `@unless`:
+
+```
+@if outer_condition
+Outer content
+@if inner_condition
+Inner content
+@end
+More outer content
+@end
+```
+
+No indentation is required for nested blocks.
+
+## Condition Syntax
+
+### Negation
+
+You can negate a condition using `not` or `!`:
+
+```
+@if not git dirty
+Clean repository content
+@end
+
+@unless ! "test" == "test"
+This won't be included
+@end
+```
+
+### String Comparisons
+
+- `==` - Exact equality
+- `=~ /regex/` - Regular expression match
+- `*=` - Contains substring
+- `^=` - Starts with prefix
+- `$=` - Ends with suffix
+
+Examples:
+
+```
+@if "test" == "test"
+Content here
+@end
+
+@if ${branch} =~ /^release-/
+Release branch content
+@end
+
+@if ${path} *= "src"
+Source directory content
+@end
+
+@if ${file} ^= "test_"
+Test file content
+@end
+
+@if ${file} $= ".rb"
+Ruby file content
+@end
+```
+
+### Numeric Comparisons
+
+- `==` - Equal
+- `!=` - Not equal
+- `>` - Greater than
+- `>=` - Greater than or equal
+- `<` - Less than
+- `<=` - Less than or equal
+
+Examples:
+
+```
+@if 5 > 3
+Content here
+@end
+
+@if $BUILD_NUMBER >= 100
+High build number content
+@end
+
+@if ${version} != "1.0"
+Not version 1.0 content
+@end
+```
+
+## Value Sources
+
+### Positional Arguments
+
+Use `$1`, `$2`, etc. to reference positional arguments:
+
+```
+@if $1 == "deploy"
+Deployment content
+@end
+```
+
+### Named Arguments
+
+Reference named arguments directly by name:
+
+```
+## Build (environment:production)
+@if environment == "production"
+Production build content
+@end
+```
+
+### Metadata Keys
+
+Reference metadata keys defined at the top of the build notes file:
+
+```
+@if build_type == "release"
+Release build content
+@end
+```
+
+### Environment Variables
+
+Reference environment variables directly:
+
+```
+@if CI == "true"
+CI environment content
+@end
+```
+
+### Special Conditions
+
+#### Git Status
+
+- `git dirty` - Repository has uncommitted changes
+- `git clean` - Repository has no uncommitted changes
+
+```
+@if git dirty
+You have uncommitted changes
+@end
+
+@unless git clean
+Repository is not clean
+@end
+```
+
+#### File and Directory Existence
+
+- `file exists <path>` - Check if a file exists
+- `dir exists <path>` - Check if a directory exists
+
+```
+@if file exists config.json
+Configuration file exists
+@end
+
+@unless dir exists build
+Build directory does not exist
+@end
+```
+
+#### Topic Existence
+
+- `topic exists <name>` - Check if a topic exists in the build notes
+
+This is useful for templates that need to adapt based on what topics are available:
+
+```
+@if topic exists "Deploy"
+Deployment topic is available
+@end
+```
+
+#### Working Directory
+
+- `cwd` or `working directory` - Returns the current working directory path
+
+You can use `cwd` in string comparisons to check the current directory path:
+
+```
+@if cwd =~ /Code\/howzit/
+Working in howzit directory
+@end
+
+@if cwd *= "project"
+Working in a directory containing "project"
+@end
+
+@if cwd ^= "/Users"
+Working in a user directory
+@end
+
+@if cwd $= "/src"
+Working in a src directory
+@end
+
+@if cwd == "/specific/path"
+Exact path match
+@end
+```
+
+You can also use it as a simple existence check (always true since the current directory always exists):
+
+```
+@if cwd
+Current working directory check
+@end
+```
+
+## Simple Existence Checks
+
+If you just reference a variable name without an operator, it checks if the variable exists and is not empty:
+
+```
+@if deploy_flag
+Deployment is enabled
+@end
+
+@unless skip_tests
+Run tests
+@end
+```
+
+## Examples
+
+### Basic Usage
+
+```
+## Build
+
+@if environment == "production"
+@run(./deploy-prod.sh) Deploy to Production
+@end
+
+@unless $SKIP_TESTS == "1"
+@run(./test.sh) Run Tests
+@end
+```
+
+### With Code Blocks
+
+```
+## Build Script
+
+@if build_type == "release"
+```run Build Release
+#!/bin/bash
+./build.sh --release
+```
+@end
+
+@unless $QUICK_BUILD == "1"
+```run Full Build
+#!/bin/bash
+./build.sh --full
+```
+@end
+```
+
+### Nested Conditions
+
+```
+## Deployment
+
+@if environment == "production"
+Production deployment
+@if git clean
+Deploy from clean repository
+@run(./deploy.sh)
+@end
+@end
+```
+
+### Using Metadata
+
+```
+## Project Setup
+
+template: base
+environment: development
+
+## Setup
+
+@if environment == "production"
+@run(./setup-prod.sh) Production Setup
+@end
+
+@unless environment == "development"
+@run(./setup.sh) Standard Setup
+@end
+```
+
+### File Existence Checks
+
+```
+## Configuration
+
+@if file exists .env
+@run(./load-env.sh) Load Environment
+@end
+
+@unless dir exists node_modules
+@run(npm install) Install Dependencies
+@end
+```
+
+### Topic Existence (for Templates)
+
+```
+## Template: Ruby Project
+
+@if topic exists "Deploy"
+@include(Deploy)
+@end
+
+@unless topic exists "Test"
+## Test
+
+@run(./test.sh) Run Tests
+@end
+@end
+```
+
+### Git Status
+
+```
+## Pre-commit Checks
+
+@if git dirty
+@run(./check-changes.sh) Check Changes
+@end
+
+@unless git clean
+You have uncommitted changes. Commit or stash them first.
+@end
+```
+
+### Working Directory Checks
+
+```
+## Project-Specific Tasks
+
+@if cwd =~ /Code\/howzit/
+@run(./howzit-specific-task.sh) Howzit Task
+@end
+
+@if cwd *= "project"
+@run(./project-setup.sh) Project Setup
+@end
+
+@unless cwd ^= "/tmp"
+@run(./not-temp-task.sh) Not in temp directory
+@end
+```
+
+## Notes
+
+- Conditions are evaluated when topics are processed, so content that doesn't meet conditions won't appear in output or be executed
+- The `@if`/`@unless` and `@end` lines themselves are never included in the output
+- Nested blocks work correctly - the first `@end` closes the most recent `@if`/`@unless`
+- Variable names are case-sensitive for topic variables and environment variables
+- Metadata keys are case-insensitive (always converted to lowercase)
+- Quoted strings in conditions are treated as literal values
+- Unquoted values are looked up as variables (arguments, metadata, environment variables)
+
+## See Also
+
+- [[Variables]] - Variable substitution and usage
+- [[Script-to-Howzit-Communication]] - Script-set variables for conditional logic
+

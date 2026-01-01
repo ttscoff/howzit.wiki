@@ -2,7 +2,7 @@ You can include commands that can be executed by howzit. Commands start at the b
 
 - `@run(COMMAND)`
 
-    The command in parenthesis will be executed as is from the current directory of the shell. The environment variable $HOWZIT_SCRIPTS is set to `~/.config/howzit/scripts`, so if you store scripts needed by your build notes in that directory, you can call them with `$HOWZIT_SCRIPTS/myscript.sh`
+    The command in parenthesis will be executed as is from the current directory of the shell.
 - `@copy(TEXT)`
 
     On macOS this will copy the text within the parenthesis to the clipboard. An easy way to offer a shortcut to a longer build command while still allowing it to be edited prior to execution.
@@ -12,8 +12,23 @@ You can include commands that can be executed by howzit. Commands start at the b
 - `@include(TOPIC)`
 
     Includes all tasks from another topic, matching the name (partial match allowed) and returning first match.
+- `@if CONDITION...@end` and `@unless CONDITION...@end`
+
+    Conditional blocks allow you to conditionally include or exclude content, tasks, and directives based on conditions. See [[Conditional-Blocks]] for details.
+
+    Examples:
+    ```
+    @if environment == "production"
+    @run(./deploy-prod.sh) Deploy to Production
+    @end
+
+    @unless $SKIP_TESTS == "1"
+    @run(./test.sh) Run Tests
+    @end
+    ```
+
 - `@before...@end`
-    
+
     A block defined between @before and @end markers will be considered prerequisite for any task the topic can run. If one or more of these blocks exist in the topic, they will be displayed before running and a yes/no dialog will request confirmation that the prerequisites have been met. The content between these markers is still included when viewing the topic, but the tags themselves do not show up in output.
 
     This is generally used for a checklist of tasks that must be handled manually. Any @directives inside this box will be displayed raw, and the will be executed in line with everything else, not waiting for confirmation (tasks are processed in order).
@@ -58,11 +73,11 @@ Example:
 
 Multiple blocks can be included in a topic. @commands take priority over code blocks and will be run first if they exist in the same topic.
 
-The environment variable $HOWZIT_SCRIPTS is set to `~/.config/howzit/scripts`, so if you store scripts needed by your build notes in that directory, you can call them with `$HOWZIT_SCRIPTS/myscript.sh` or however the block's hashbang processor references environment variables.
+Scripts can communicate back to Howzit while running, sending log messages and setting variables. See [[Script-to-Howzit-Communication]] for details.
 
 ## Requiring Confirmation
 
-You can have howzit confirm whether to execute an @command at runtime by including a question mark to the directive, e.g. `@run?(...)`. This will present a yes/no dialog before running the directive, with a default response of "yes" if you just hit return. To make the default response "no," add an exclamation point, e.g. `@run?!(...)`. 
+You can have howzit confirm whether to execute an @command at runtime by including a question mark to the directive, e.g. `@run?(...)`. This will present a yes/no dialog before running the directive, with a default response of "yes" if you just hit return. To make the default response "no," add an exclamation point, e.g. `@run?!(...)`.
 
 This works for any directive, including `@include`, and run blocks, which can use `run?` as the language specifier:
 
@@ -71,5 +86,9 @@ This works for any directive, including `@include`, and run blocks, which can us
     ```
 
 See [[Variables]] for info on making your tasks dynamic.
+
+See [[Script-to-Howzit-Communication]] for how scripts can send messages and set variables back to Howzit.
+
+See [[Conditional-Blocks]] for conditional blocks using `@if`/`@unless` directives.
 
 See [[Templates and metadata]] for info on re-using tasks between projects.

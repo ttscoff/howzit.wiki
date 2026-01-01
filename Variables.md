@@ -51,3 +51,7 @@ A big thing that this allows is the creation of reusable topics that perform a s
 ## Mixing With Metadata
 
 Metadata defined at the top of a build note file becomes available as `${NAME}` as well as `[%NAME]`. Arguments passed on the command line take precedence over metadata when populating `${NAME}` syntax placeholders, but if there is no correlating argument passed, the metadata value will be used.
+
+## Variables from Scripts
+
+Scripts executed by Howzit can set variables that become available for use in subsequent tasks or topic content. See [[Script-to-Howzit-Communication]] for details on how scripts can communicate with Howzit and set variables.
