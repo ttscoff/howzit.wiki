@@ -34,6 +34,38 @@ More outer content
 
 No indentation is required for nested blocks.
 
+## @elsif and @else
+
+You can use `@elsif` to add alternative conditions and `@else` for a fallback:
+
+```
+@if condition1
+First branch content
+@elsif condition2
+Second branch content
+@else
+Fallback content
+@end
+```
+
+Only the first matching branch is included. If `condition1` is true, only "First branch content" is included. If `condition1` is false but `condition2` is true, only "Second branch content" is included. If both are false, "Fallback content" is included.
+
+You can chain multiple `@elsif` statements:
+
+```
+@if env == "production"
+Production setup
+@elsif env == "staging"
+Staging setup
+@elsif env == "development"
+Development setup
+@else
+Default setup
+@end
+```
+
+`@elsif` and `@else` can be used with both `@if` and `@unless` blocks.
+
 ## Condition Syntax
 
 ### Negation
@@ -57,6 +89,7 @@ This won't be included
 - `*=` - Contains substring
 - `^=` - Starts with prefix
 - `$=` - Ends with suffix
+- `**=` - Fuzzy match (matches if the search string's characters appear in order within the target string)
 
 Examples:
 
@@ -79,6 +112,10 @@ Test file content
 
 @if ${file} $= ".rb"
 Ruby file content
+@end
+
+@if ${my_var} **= "ffy"
+Matches if my_var contains "fluffy" (fuzzy match: characters appear in order)
 @end
 ```
 
@@ -194,6 +231,28 @@ Deployment topic is available
 @end
 ```
 
+#### File Contents
+
+- `file contents <path> <operator> <value>` - Reads the contents of a file and performs string comparison
+
+You can check file contents using any string comparison operator:
+
+```
+@if file contents VERSION.txt ^= 0.
+Version starts with 0.
+@end
+
+@if file contents CHANGELOG.md *= "Breaking"
+Changelog contains breaking changes
+@end
+
+@if file contents config.json =~ /"version":\s*"1\./
+Config version matches pattern
+@end
+```
+
+The file path can be a literal path or a variable (from metadata, named arguments, or environment variables).
+
 #### Working Directory
 
 - `cwd` or `working directory` - Returns the current working directory path
@@ -291,6 +350,32 @@ Production deployment
 Deploy from clean repository
 @run(./deploy.sh)
 @end
+@end
+```
+
+### Using @elsif and @else
+
+```
+## Build
+
+@if env == "production"
+@run(./build-prod.sh) Production Build
+@elsif env == "staging"
+@run(./build-staging.sh) Staging Build
+@else
+@run(./build-dev.sh) Development Build
+@end
+```
+
+```
+## Deploy
+
+@if git dirty
+@run(./commit-changes.sh) Commit changes first
+@elsif environment == "production"
+@run(./deploy-prod.sh) Deploy to Production
+@else
+@run(./deploy-dev.sh) Deploy to Development
 @end
 ```
 
