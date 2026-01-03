@@ -4,6 +4,107 @@ Howzit supports bidirectional communication with scripts. When Howzit runs a scr
 
 When Howzit executes a script, it creates a temporary communication file and sets the `HOWZIT_COMM_FILE` environment variable to point to it. Scripts can write to this file to communicate with Howzit. After the script finishes, Howzit reads the communication file, processes any messages or variables, and then automatically cleans up the file.
 
+## Helper Scripts
+
+Howzit provides helper scripts that make it easier to communicate from your scripts. These helpers are automatically injected into run blocks (fenced code blocks with `run` language), so you can use convenient functions instead of writing to the communication file directly.
+
+### Automatic Injection
+
+When you use a run block (fenced code with `run`), Howzit automatically:
+1. Detects the script interpreter from the hashbang (e.g., `#!/bin/bash`, `#!/usr/bin/env ruby`)
+2. Injects the appropriate helper script loading statement after the hashbang
+3. Makes helper functions available throughout your script
+
+Helper scripts are installed in `~/.local/share/howzit/support/` and the `HOWZIT_SUPPORT_DIR` environment variable is set to this path.
+
+### Available Helpers by Language
+
+#### Bash/Zsh
+
+Helper functions are automatically sourced:
+
+```bash
+#!/bin/bash
+log info "Processing items..."
+log warn "Low disk space detected"
+set_var VERSION "1.2.3"
+set_var STATUS "success"
+```
+
+Available functions:
+- `log info "message"` - Log an informational message
+- `log warn "message"` - Log a warning message
+- `log error "message"` - Log an error message
+- `log debug "message"` - Log a debug message
+- `set_var NAME "value"` - Set a variable
+
+#### Fish
+
+Helper functions are automatically sourced:
+
+```fish
+#!/usr/bin/env fish
+log info "Processing items..."
+log warn "Low disk space detected"
+set_var VERSION "1.2.3"
+set_var STATUS "success"
+```
+
+Same functions as Bash/Zsh, but with Fish syntax.
+
+#### Ruby
+
+The `Howzit` module is automatically required:
+
+```ruby
+#!/usr/bin/env ruby
+Howzit.logger.info("Processing items...")
+Howzit.logger.warn("Low disk space detected")
+Howzit.set_var("VERSION", "1.2.3")
+Howzit.set_var("STATUS", "success")
+```
+
+Available methods:
+- `Howzit.logger.info("message")` - Log an informational message
+- `Howzit.logger.warn("message")` - Log a warning message
+- `Howzit.logger.error("message")` - Log an error message
+- `Howzit.logger.debug("message")` - Log a debug message
+- `Howzit.set_var("NAME", "value")` - Set a variable
+
+#### Python
+
+The `howzit` module is automatically imported:
+
+```python
+#!/usr/bin/env python3
+howzit.Howzit.logger.info("Processing items...")
+howzit.Howzit.logger.warn("Low disk space detected")
+howzit.Howzit.set_var("VERSION", "1.2.3")
+howzit.Howzit.set_var("STATUS", "success")
+```
+
+Available methods:
+- `howzit.Howzit.logger.info("message")` - Log an informational message
+- `howzit.Howzit.logger.warn("message")` - Log a warning message
+- `howzit.Howzit.logger.error("message")` - Log an error message
+- `howzit.Howzit.logger.debug("message")` - Log a debug message
+- `howzit.Howzit.set_var("NAME", "value")` - Set a variable
+
+#### Other Languages
+
+Helper scripts are also available for Perl and Node.js. See the support directory for details.
+
+**Note**: Helper scripts are only automatically injected for run blocks. For `@run()` directives that execute external scripts, you can manually source/require the helper scripts from `$HOWZIT_SUPPORT_DIR` if desired.
+
+## Using Helper Scripts vs. Manual Communication
+
+You can communicate with Howzit in two ways:
+
+1. **Using Helper Scripts** (recommended for run blocks): Use the convenient functions provided by helper scripts (see above)
+2. **Manual Communication**: Write directly to the communication file using the format below
+
+Helper scripts use the manual communication format internally, so both approaches work the same way.
+
 ## Communication Format
 
 Scripts can write two types of messages to the communication file:
@@ -17,17 +118,28 @@ LOG:level:message
 ```
 
 **Levels:**
-- `info` - Informational messages
-- `warn` - Warning messages
-- `error` - Error messages
-- `debug` - Debug messages (shown only if log level is set to debug)
+- `info` - Informational messages (displayed with ℹ️ emoji and cyan color)
+- `warn` - Warning messages (displayed with ⚠️ emoji and yellow color)
+- `error` - Error messages (displayed with ❌ emoji and red color)
+- `debug` - Debug messages (displayed with 🔍 emoji and dark/gray color, shown only if log level is set to debug)
+
+**Log Level Filtering:**
+Messages are filtered based on the current log level setting. Only messages with a level equal to or higher than the current log level are displayed. Log levels are ordered as: `debug` (0) < `info` (1) < `warn` (2) < `error` (3).
 
 **Example:**
 ```bash
 echo "LOG:info:Processing 42 items..." >> "$HOWZIT_COMM_FILE"
 echo "LOG:warn:Low disk space detected" >> "$HOWZIT_COMM_FILE"
 echo "LOG:error:Failed to connect to server" >> "$HOWZIT_COMM_FILE"
+echo "LOG:debug:Detailed debugging information" >> "$HOWZIT_COMM_FILE"
 ```
+
+**Visual Indicators:**
+All log messages are automatically displayed with emoji and color coding to make it easy to identify message severity at a glance:
+- 🔍 Debug messages (dark/gray)
+- ℹ️ Info messages (cyan)
+- ⚠️ Warning messages (yellow)
+- ❌ Error messages (red)
 
 ### Variables
 
@@ -48,7 +160,17 @@ echo "VAR:FILE_COUNT=42" >> "$HOWZIT_COMM_FILE"
 
 ## Usage Examples
 
-### Example 1: Setting Build Information
+### Example 1: Setting Build Information (Using Helper Scripts)
+
+```bash
+#!/bin/bash
+# Get build version and set it as a variable
+VERSION=$(git describe --tags)
+set_var BUILD_VERSION "$VERSION"
+log info "Build version set to $VERSION"
+```
+
+Or using the manual format:
 
 ```bash
 #!/bin/bash
@@ -67,19 +189,34 @@ Build version: ${BUILD_VERSION}
 @run(./build.sh) Build with version info
 ```
 
-### Example 2: Conditional Reporting
+### Example 2: Conditional Reporting (Using Helper Scripts)
 
 ```bash
 #!/bin/bash
 # Check test results
 if ./run-tests.sh; then
-    echo "VAR:TEST_STATUS=passed" >> "$HOWZIT_COMM_FILE"
-    echo "LOG:info:All tests passed" >> "$HOWZIT_COMM_FILE"
+    set_var TEST_STATUS "passed"
+    log info "All tests passed"
 else
-    echo "VAR:TEST_STATUS=failed" >> "$HOWZIT_COMM_FILE"
-    echo "LOG:error:Tests failed" >> "$HOWZIT_COMM_FILE"
+    set_var TEST_STATUS "failed"
+    log error "Tests failed"
     exit 1
 fi
+```
+
+Or using Ruby:
+
+```ruby
+#!/usr/bin/env ruby
+# Check test results
+if system('./run-tests.sh')
+  Howzit.set_var("TEST_STATUS", "passed")
+  Howzit.logger.info("All tests passed")
+else
+  Howzit.set_var("TEST_STATUS", "failed")
+  Howzit.logger.error("Tests failed")
+  exit 1
+end
 ```
 
 ### Example 3: Progress Updates
@@ -122,6 +259,57 @@ echo "LOG:info:Found $COUNT JavaScript files ($SIZE total)" >> "$HOWZIT_COMM_FIL
 5. **File Cleanup**: Howzit automatically cleans up the communication file after processing, so you don't need to delete it manually.
 
 6. **Error Handling**: If the communication file cannot be read or processed, Howzit will log a warning but continue execution.
+
+## Log Level Configuration
+
+You can control which log messages are displayed by setting the log level. This affects all log messages from scripts, not just Howzit's internal logging.
+
+### Environment Variable
+
+Set the `HOWZIT_LOG_LEVEL` environment variable to control the log level globally:
+
+```bash
+export HOWZIT_LOG_LEVEL=debug  # Show all messages including debug
+export HOWZIT_LOG_LEVEL=info   # Show info, warn, and error (default)
+export HOWZIT_LOG_LEVEL=warn   # Show only warnings and errors
+export HOWZIT_LOG_LEVEL=error  # Show only errors
+```
+
+You can also use numeric values: `0` (debug), `1` (info), `2` (warn), `3` (error).
+
+### In @run Directives
+
+You can set the log level for a specific script execution using the `log_level` parameter:
+
+```markdown
+@run(./script.sh, log_level=debug) Run with debug logging
+@run(./build.sh, log_level=warn) Build with warnings only
+```
+
+The log level applies only to that script execution and is restored afterward.
+
+### @log_level Directive
+
+You can set the log level for all subsequent tasks in a topic using the `@log_level` directive:
+
+```markdown
+## My Topic
+
+@log_level(debug)
+@run(./verbose-script.sh) Run with debug logging
+
+@log_level(warn)
+@run(./quiet-script.sh) Run with warnings only
+
+@log_level(info)
+```run
+#!/bin/bash
+log info "This will show"
+log debug "This won't show"
+```
+```
+
+The `@log_level` directive affects all `@run` directives and run blocks that come after it in the topic. You can use it multiple times to change the log level throughout a topic. See [[@commands]] for more details.
 
 ## Integration with Variable Substitution
 

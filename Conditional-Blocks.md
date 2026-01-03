@@ -187,6 +187,28 @@ CI environment content
 @end
 ```
 
+### Variables Set with @set_var
+
+You can set variables using the `@set_var` directive, which makes them available for use in subsequent conditional blocks:
+
+```
+@set_var(STATUS, "success")
+@if ${STATUS} == "success"
+@run(echo "Build succeeded")
+@end
+```
+
+Variables set with `@set_var` can also use command substitution to set values from command output:
+
+```
+@set_var(VERSION, `rake vver`)
+@if ${VERSION} =~ /^1\./
+@run(echo "Version 1.x detected")
+@end
+```
+
+See [[@commands]] for complete details on the `@set_var` directive.
+
 ### Special Conditions
 
 #### Git Status
@@ -474,5 +496,6 @@ You have uncommitted changes. Commit or stash them first.
 ## See Also
 
 - [[Variables]] - Variable substitution and usage
+- [[@commands]] - @set_var directive for setting variables
 - [[Script-to-Howzit-Communication]] - Script-set variables for conditional logic
 

@@ -1,8 +1,17 @@
 You can include commands that can be executed by howzit. Commands start at the beginning of a line anywhere in a topic. Only one topic's commands can be run at once, but all commands in the topic will be executed when howzit is run with `-r`. Commands can include any of:
 
-- `@run(COMMAND)`
+- `@run(COMMAND)` or `@run(COMMAND, log_level=LEVEL)`
 
     The command in parenthesis will be executed as is from the current directory of the shell.
+
+    You can optionally specify a log level for the script execution using `log_level=LEVEL` where LEVEL is one of: `debug`, `info`, `warn`, or `error`. This sets the log level only for that script execution and affects which log messages from the script are displayed.
+
+    Examples:
+    ```
+    @run(./script.sh) Run script with default log level
+    @run(./script.sh, log_level=debug) Run with debug logging
+    @run(./build.sh, log_level=warn) Run showing only warnings and errors
+    ```
 - `@copy(TEXT)`
 
     On macOS this will copy the text within the parenthesis to the clipboard. An easy way to offer a shortcut to a longer build command while still allowing it to be edited prior to execution.
@@ -26,6 +35,60 @@ You can include commands that can be executed by howzit. Commands start at the b
     @run(./test.sh) Run Tests
     @end
     ```
+
+- `@log_level(LEVEL)`
+
+    Sets the log level for all subsequent `@run` directives and run blocks in the topic. The log level controls which messages from scripts are displayed. Valid levels are: `debug`, `info`, `warn`, or `error`.
+
+    You can use `@log_level` multiple times in a topic to change the log level before different tasks. The log level applies to script-to-howzit communication (LOG:level:message) from those scripts.
+
+    Examples:
+    ```
+    @log_level(debug)
+    @run(./verbose-script.sh) Run with all debug messages
+
+    @log_level(warn)
+    @run(./quiet-script.sh) Show only warnings and errors
+
+    @log_level(info)
+    ```run
+    #!/bin/bash
+    log info "This will show"
+    log debug "This won't show"
+    ```
+    ```
+
+    See [[Script-to-Howzit-Communication]] for details on log levels and message filtering.
+
+- `@set_var(NAME, VALUE)`
+
+    Sets a variable that can be used in subsequent `@if`/`@else` blocks and as `${VAR}` in `@run` directives and run blocks. The variable name must be a single word containing only alphanumeric characters, dashes, and underscores. The value can be:
+
+    - A simple string (quoted or unquoted)
+    - A command substitution using backticks: `` `command` ``
+    - A command substitution using `$()` syntax: `$(command)`
+
+    Variables set with `@set_var` work the same way as variables set using `set_var` in run blocks (see [[Script-to-Howzit-Communication]]). They affect subsequent conditional blocks and are available for variable substitution in tasks.
+
+    Examples:
+    ```
+    @set_var(VERSION, "1.2.3")
+    @set_var(STATUS, "success")
+    @if ${STATUS} == "success"
+    @run(echo "Version ${VERSION} is successful")
+    @end
+
+    @set_var(VERSION, `rake vver`)
+    @set_var(BUILD_DATE, $(date +%Y-%m-%d))
+    @run(echo "Built ${VERSION} on ${BUILD_DATE}")
+
+    @set_var(PREV_VERSION, "1.2.2")
+    @set_var(NEXT_VERSION, `echo ${PREV_VERSION} | awk -F. '{print $1"."$2"."$3+1}'`)
+    ```
+
+    When using command substitution, the command is executed and its output (with leading/trailing whitespace stripped) becomes the variable value. The command can reference other variables using `${VAR}` syntax, which will be substituted before execution.
+
+    Variables set with `@set_var` are processed in order, so you can set a variable and use it in a later `@set_var` directive or in conditional blocks that follow.
 
 - `@before...@end`
 
@@ -59,21 +122,35 @@ For longer scripts you can write shell scripts and then call them with `@run(mys
     # Commands...
     ```
 
-The contents of the block will be written to a temporary file and executed with `/bin/sh -c`. This means that you need a hashbang at the beginning to tell the shell how to interpret the script. If no hashbang is given, the script will be executed as a `sh` script.
+The contents of the block will be written to a temporary file and executed. Howzit automatically detects the interpreter from the hashbang (e.g., `#!/bin/bash`, `#!/usr/bin/env ruby`, `#!/usr/bin/env python3`) and uses the appropriate interpreter. If no hashbang is given, the script will be executed as a `sh` script.
+
+**Helper Scripts**: When using run blocks, Howzit automatically injects helper script loading so you can use convenient functions to communicate back to Howzit. For example, in Bash/Zsh scripts you can use `log info "message"` and `set_var NAME "value"` instead of writing directly to the communication file. See [[Script-to-Howzit-Communication]] for complete details on available helper functions for all supported languages.
 
 Example:
 
     ```run Just Testing
     #!/bin/bash
+    log info "Starting processing..."
     echo "Just needed a few lines"
+    set_var STATUS "processing"
     echo "To get through all these commands"
     echo "Almost there!"
+    log info "Completed successfully"
     say "Phew, we did it."
+    ```
+
+Example with Ruby:
+
+    ```run Get Version
+    #!/usr/bin/env ruby
+    version = `git describe --tags`.chomp
+    Howzit.set_var("VERSION", version)
+    Howzit.logger.info("Version: #{version}")
     ```
 
 Multiple blocks can be included in a topic. @commands take priority over code blocks and will be run first if they exist in the same topic.
 
-Scripts can communicate back to Howzit while running, sending log messages and setting variables. See [[Script-to-Howzit-Communication]] for details.
+Scripts can communicate back to Howzit while running, sending log messages and setting variables. See [[Script-to-Howzit-Communication]] for details on helper scripts and communication methods.
 
 ## Requiring Confirmation
 
@@ -87,7 +164,7 @@ This works for any directive, including `@include`, and run blocks, which can us
 
 See [[Variables]] for info on making your tasks dynamic.
 
-See [[Script-to-Howzit-Communication]] for how scripts can send messages and set variables back to Howzit.
+See [[Script-to-Howzit-Communication]] for how scripts can send messages and set variables back to Howzit, including details on log levels, emoji/color indicators, and log level configuration.
 
 See [[Conditional-Blocks]] for conditional blocks using `@if`/`@unless` directives.
 

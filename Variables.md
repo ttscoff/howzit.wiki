@@ -55,3 +55,19 @@ Metadata defined at the top of a build note file becomes available as `${NAME}` 
 ## Variables from Scripts
 
 Scripts executed by Howzit can set variables that become available for use in subsequent tasks or topic content. See [[Script-to-Howzit-Communication]] for details on how scripts can communicate with Howzit and set variables.
+
+## Setting Variables with @set_var
+
+You can set variables directly in your build notes using the `@set_var` directive. This is useful for setting variables that affect subsequent conditional blocks or tasks without needing to run a script first.
+
+    @set_var(VERSION, "1.2.3")
+    @if ${VERSION} =~ /^1\./
+    @run(echo "Version 1.x detected")
+    @end
+
+The `@set_var` directive supports command substitution, allowing you to set variables from command output:
+
+    @set_var(VERSION, `rake vver`)
+    @set_var(BUILD_DATE, $(date +%Y-%m-%d))
+
+Variables set with `@set_var` work identically to variables set by scripts using `set_var` - they're available as `${VAR}` in all subsequent directives and conditional blocks. See [[@commands]] for complete details on the `@set_var` directive.
