@@ -17,6 +17,9 @@ Some of the command line options can be set as defaults. The first time you run 
     :show_all_code: false
     :show_all_on_error: false
     :wrap: 0
+    :metadata:
+      author: Brett Terpstra
+      license: MIT
 
 If `:color:` is false, output will not be colored, and markdown highlighting will be bypassed.
 
@@ -27,6 +30,8 @@ If `:paginate:` is true, the `:pager:` option will be used to determine the tool
 `:highlighter:` and `:pager:` can be set to `auto` (default) or a command of your choice for markdown highlighting and pagination.
 
 `:matching:` can be "partial", "beginswith", "fuzzy" or "exact" (see below).
+
+The optional `:metadata:` section lets you define *global* metadata that is applied to every build note. Keys here are treated the same as metadata defined at the top of a build notes file, but with lower precedence: values in the build note itself override config-level values. This is handy for things like a default `author`, `license`, or other project-wide fields you want available for variable substitution (`${author}`, `${license}`, etc.) without repeating them in every file.
 
 If `:include_upstream:` is true, build note files in parent directories will be included in addition to the current directory. Priority goes from current directory to root in descending order, so the current directory is top priority, and a build notes file in / is the lowest. Higher priority topics  will not be overwritten by a duplicate topic from a lower priority note.
 

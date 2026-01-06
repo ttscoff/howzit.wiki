@@ -34,4 +34,15 @@ The topics of the notes are delineated by Markdown headings, level 2 or higher, 
 
 Howzit expects there to only be one header level used to split topics. Anything before the first header is ignored. If your topics use h2 (`##`), you can use a single h1 (`#`) line at the top to title the project.
 
+You can also define metadata before the first heading using MultiMarkdown-style key/value lines:
+
+```text
+author: Project Author
+license: MIT
+
+# Project title
+```
+
+This file-level metadata is merged on top of any global metadata defined in your `~/.config/howzit/howzit.yaml` under a `:metadata:` key. Config-level metadata acts as a set of defaults (for example, a default `author` or `license`), and per-file metadata wins if the same key is defined in both places.
+
 See [[@commands]] for info on using Howzit as a task runner for automation.
