@@ -16,6 +16,7 @@ Some of the command line options can be set as defaults. The first time you run 
     :paginate: true
     :show_all_code: false
     :show_all_on_error: false
+    :stack: false
     :wrap: 0
     :metadata:
       author: Brett Terpstra
@@ -34,6 +35,18 @@ If `:paginate:` is true, the `:pager:` option will be used to determine the tool
 The optional `:metadata:` section lets you define *global* metadata that is applied to every build note. Keys here are treated the same as metadata defined at the top of a build notes file, but with lower precedence: values in the build note itself override config-level values. This is handy for things like a default `author`, `license`, or other project-wide fields you want available for variable substitution (`${author}`, `${license}`, etc.) without repeating them in every file.
 
 If `:include_upstream:` is true, build note files in parent directories will be included in addition to the current directory. Priority goes from current directory to root in descending order, so the current directory is top priority, and a build notes file in / is the lowest. Higher priority topics  will not be overwritten by a duplicate topic from a lower priority note.
+
+If `:stack:` is true (or `--stack` is used on the command line), howzit will parse all build note files from the current directory up to the root directory. This is similar to `:include_upstream:` but with some key differences:
+
+- **Topic Merging**: Topics from closer directories take precedence over topics from parent directories. Topic matching is case-insensitive and ignores variables, so `Deploy (increment:patch)` in a parent directory will not overwrite `Deploy` in the current directory, but `Deploy` in the current directory will take precedence over `Deploy` in a parent directory.
+
+- **Metadata Merging**: Metadata from all stacked files is merged, with closer directories overriding parent values for shared keys. However, if a key is missing from a closer directory's build note but exists in a parent directory, the parent directory's value is used. The final merge order is: global config metadata (lowest precedence), stacked metadata from all directories (closer overwrites parent), and metadata passed via arguments (highest precedence).
+
+- **Execution Directory**: When running a command from a topic found in a parent directory's build note, the command executes from that parent directory's location, then returns to the original directory when complete. This ensures scripts and commands run in their intended context. Template-based topics always run from the current project directory, not the template directory.
+
+- **Templates**: Template topics (defined with `template:` metadata) are only loaded from the main build note (the closest file to the current directory), not from parent directories.
+
+Stack mode is useful for organizations or projects with shared build notes at higher directory levels, allowing you to inherit common topics while maintaining project-specific overrides.
 
 Set `:log_level:` to 0 for debug messages, or 3 to suppress superfluous info messages.
 
