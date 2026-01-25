@@ -36,7 +36,7 @@ The optional `:metadata:` section lets you define *global* metadata that is appl
 
 If `:include_upstream:` is true, build note files in parent directories will be included in addition to the current directory. Priority goes from current directory to root in descending order, so the current directory is top priority, and a build notes file in / is the lowest. Higher priority topics  will not be overwritten by a duplicate topic from a lower priority note.
 
-If `:stack:` is true (or `--stack` is used on the command line), howzit will parse all build note files from the current directory up to the root directory. You can also use `--no-stack` on the command line to disable stacking even if `:stack: true` is set in your configuration file. This is similar to `:include_upstream:` but with some key differences:
+If `:stack:` is true (or `--stack` is used on the command line), howzit will parse all build note files from the current directory up to the root directory. The `--stack` option is negatable, so you can use `--no-stack` on the command line to disable stacking even if `:stack: true` is set in your configuration file, giving you command-line control over stack mode behavior. This is similar to `:include_upstream:` but with some key differences:
 
 - **Topic Merging**: Topics from closer directories take precedence over topics from parent directories. Topic matching is case-insensitive and ignores variables, so `Deploy (increment:patch)` in a parent directory will not overwrite `Deploy` in the current directory, but `Deploy` in the current directory will take precedence over `Deploy` in a parent directory.
 
