@@ -66,6 +66,10 @@ Default setup
 
 `@elsif` and `@else` can be used with both `@if` and `@unless` blocks.
 
+## Directives inside conditional branches
+
+When you run a topic with `-r`, Howzit walks directives in order and respects which `@if` / `@unless` / `@elsif` / `@else` branch is active. **`@set_var`**, **`@log_level`**, **`@run`**, **`@include`**, **`@copy`**, **`@open`**, and fenced ```run``` blocks are tied to the branch they appear under. Only directives on the branch that is taken run. For example, if the `@if` condition is true, `@set_var` lines in the `@else` block do not execute, so a variable set in the `@if` branch is not overwritten by a later `@set_var` in `@else`.
+
 ## Condition Syntax
 
 ### Negation
@@ -81,6 +85,45 @@ Clean repository content
 This won't be included
 @end
 ```
+
+### Empty and non-empty tests (-z / -n)
+
+Howzit supports shell-style tests for whether a value is empty or non-empty (like `test -z` and `test -n` in Bash):
+
+- `-z NAME` -- true if `NAME` is undefined, missing, or only whitespace
+- `-n NAME` -- true if `NAME` is defined and contains at least one non-whitespace character
+
+`NAME` is resolved the same way as everywhere else: topic named arguments from the title (for example `## Topic (option)`), `${NAME}`, variables from `@set_var` or scripts, metadata keys, and environment variables.
+
+Optional topic parameter example:
+
+```
+## Deploy (option)
+
+@if -z option
+@set_var(mode, "default")
+@else
+@set_var(mode, ${option})
+@end
+```
+
+When you run the topic with `-r`, only the `@set_var` on the branch that matches runs; the other branch is skipped (see **Directives inside conditional branches**).
+
+You can write the variable with `${}` if you prefer: `@if -z ${option}`.
+
+Negation applies as usual:
+
+```
+@if not -z branch
+Branch is set and non-empty
+@end
+
+@if ! -n VERSION
+VERSION is missing or blank
+@end
+```
+
+**Note:** A bare variable check such as `@if option` is true only when the variable exists and is non-empty. Use `-z` and `-n` when you want to branch explicitly on empty vs non-empty, including when the variable might be unset.
 
 ### String Comparisons
 

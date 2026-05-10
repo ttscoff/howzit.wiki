@@ -23,7 +23,7 @@ You can include commands that can be executed by howzit. Commands start at the b
     Includes all tasks from another topic, matching the name (partial match allowed) and returning first match.
 - `@if CONDITION...@end` and `@unless CONDITION...@end`
 
-    Conditional blocks allow you to conditionally include or exclude content, tasks, and directives based on conditions. See [[Conditional-Blocks]] for details.
+    Conditional blocks allow you to conditionally include or exclude content, tasks, and directives based on conditions. Use `-z NAME` (empty or unset) and `-n NAME` (non-empty) like shell `test`; see [[Conditional-Blocks]] for details.
 
     Examples:
     ```
@@ -41,6 +41,8 @@ You can include commands that can be executed by howzit. Commands start at the b
     Sets the log level for all subsequent `@run` directives and run blocks in the topic. The log level controls which messages from scripts are displayed. Valid levels are: `debug`, `info`, `warn`, or `error`.
 
     You can use `@log_level` multiple times in a topic to change the log level before different tasks. The log level applies to script-to-howzit communication (LOG:level:message) from those scripts.
+
+    Like `@set_var`, `@log_level` inside a conditional branch applies only when that branch runs (see [[Conditional-Blocks]], section "Directives inside conditional branches").
 
     Examples:
     ```
@@ -69,6 +71,8 @@ You can include commands that can be executed by howzit. Commands start at the b
     - A command substitution using `$()` syntax: `$(command)`
 
     Variables set with `@set_var` work the same way as variables set using `set_var` in run blocks (see [[Script-to-Howzit-Communication]]). They affect subsequent conditional blocks and are available for variable substitution in tasks.
+
+    Inside `@if` / `@unless` / `@elsif` / `@else`, `@set_var` runs only when that branch is active (same as `@run` and fenced run blocks). A branch that is skipped does not execute its `@set_var` lines, so variables set in `@if` are not overwritten by `@set_var` in `@else` when the `@if` condition is true. See [[Conditional-Blocks]], section "Directives inside conditional branches".
 
     Examples:
     ```

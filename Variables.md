@@ -24,6 +24,10 @@ When defining a topic you can add variable names in parenthesis after the topic 
 
 Variable names must be alphanumeric characters with no spaces or hyphens (underscores ok). Multiple variables are separated by commas.
 
+### Command-line arguments and `@include`
+
+Arguments you pass after `--` on the howzit command line (`howzit -r "My Topic" -- arg1 arg2`) bind to **that topic's** title parameters in order. That binding is independent of `@include(SomeTopic[arg])` usage in **other** topics in the same build notes file: include bracket arguments apply only when resolving the included topic, and they do not re-map your CLI arguments for a topic you run directly.
+
 ## Default Values
 
 You can set a default (fallback) value for any variable definition or placeholder, making it optional, by appending ':DEFAULT'. For example, if you defined a variable `myvar` and wanted it to populate with a default value if none was provided on the command line, you would use:
