@@ -61,3 +61,18 @@ If a topic in the current project's build note has an identical name to a templa
 
 Templates can include other templates with a `template:` key at the top of the template.
 
+## External build notes (`includes:`)
+
+Pull topics from other build note files or project directories using an `includes:` metadata key (comma-separated), similar to `template:`:
+
+    includes: ~/Code/other-project, ~/shared/tasks.md
+
+- **Directory paths** -- howzit finds the build note in that directory (same rules as the current directory: `buildnotes.md`, `howzit.md`, etc.).
+- **File paths** -- load topics directly from that markdown file.
+- **Subtopic filters** -- same syntax as templates: `includes: ~/Code/other[Deploy | Test*]`.
+- **Topic prefixes** -- included topics are prefixed with the directory or file basename (e.g. `other-project:Deploy`).
+- **Local precedence** -- if your build note defines a topic with the same name as an included topic, the **local** topic is kept and the included one is skipped.
+- **No nested includes** -- `includes:` in an included file is not processed (avoids cycles). Templates in included files still load normally.
+
+This differs from `@include(TOPIC)`, which imports tasks from another topic at run time, and from `--stack` / `include_upstream`, which only walk parent directories from the current working directory.
+
