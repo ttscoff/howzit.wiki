@@ -16,6 +16,10 @@ Use `-r` to execute any @copy, @run, or @open commands in the given topic. Optio
 
     howzit build -r
 
+Comma-separated topics run in order. If a task fails, howzit stops and marks everything after it as skipped in the run report. Add `-f` to continue past failures. See [Failures and the run report](@commands#failures-and-the-run-report) for details.
+
+    howzit build,test,deploy -r
+
 Other options:
 
     Usage: howzit [OPTIONS] [TOPIC]

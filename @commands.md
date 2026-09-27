@@ -1,4 +1,4 @@
-You can include commands that can be executed by howzit. Commands start at the beginning of a line anywhere in a topic. Only one topic's commands can be run at once, but all commands in the topic will be executed when howzit is run with `-r`. Commands can include any of:
+You can include commands that can be executed by howzit. Commands start at the beginning of a line anywhere in a topic. All commands in the topic (and any of its [subtopics](Anatomy-of-a-build-notes-file#subtopics)) will be executed when howzit is run with `-r`, in order, stopping at the first failure (see [Failures and the run report](#failures-and-the-run-report)). Commands can include any of:
 
 - `@run(COMMAND)` or `@run(COMMAND, log_level=LEVEL)`
 
@@ -155,6 +155,34 @@ Example with Ruby:
 Multiple blocks can be included in a topic. @commands take priority over code blocks and will be run first if they exist in the same topic.
 
 Scripts can communicate back to Howzit while running, sending log messages and setting variables. See [[Script-to-Howzit-Communication]] for details on helper scripts and communication methods.
+
+## Failures and the run report
+
+When a directive fails, howzit stops. Nothing after it runs: not the rest of the topic, not its subtopics, and not any other topics in the same run.
+
+What counts as a failure:
+
+- `@run(...)` fails if the command exits with a non-zero status.
+- A run block fails if the script's final exit status is non-zero. A failing command in the middle of a Bash block doesn't fail the block unless the script uses `set -e`.
+- `@include(...)` fails if any task in the included topic fails, and stops the topic that included it.
+- `@copy` and `@open` always succeed. Optional directives you decline at the prompt are skipped, not failed.
+
+This applies everywhere a run can continue:
+
+- Within a topic, the remaining directives are skipped.
+- In a parent topic, the remaining subtopics are skipped.
+- When running multiple topics (`howzit -r build,test,deploy` or a `default:` metadata list), the remaining topics are skipped.
+
+Use `-f` (`--force`) to keep going after failures. Every task runs, and failures are still reported.
+
+After a run, howzit prints a report of every task: ✅ for tasks that succeeded, ❌ with the exit code for tasks that failed, and ⏭️ for tasks that were skipped because of an earlier failure. When multiple topics run, each line is prefixed with its topic name.
+
+    ✅ Build: Compile
+    ❌ Build: Package  (exit code 1)
+    ⏭️ Test: Run specs (skipped)
+    ⏭️ Deploy: Push (skipped)
+
+Skipped `@include` directives are listed as the included topic's individual tasks. In topics with conditional blocks, skipped tasks inside `@if`/`@unless` blocks aren't listed, since their conditions were never evaluated.
 
 ## Requiring Confirmation
 
