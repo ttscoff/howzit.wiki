@@ -32,7 +32,31 @@ The topics of the notes are delineated by Markdown headings, level 2 or higher, 
 
     - UIKit
 
-Howzit expects there to only be one header level used to split topics. Anything before the first header is ignored. If your topics use h2 (`##`), you can use a single h1 (`#`) line at the top to title the project.
+Anything before the first header is ignored. If your topics use h2 (`##`), you can use a single h1 (`#`) line at the top to title the project.
+
+### Subtopics
+
+A deeper header following a topic becomes a subtopic of it. An h3 (`###`) after an h2 is a subtopic of that h2, an h4 under the h3 is a subtopic of the h3, and so on. The next header at the same level or shallower ends the parent.
+
+    ## Deploy
+
+    @run(./scripts/preflight.sh) Preflight checks
+
+    ### Build assets
+
+    @run(gulp) Build
+
+    ### Upload
+
+    @run(gulp sync) Sync to server
+
+    ## Package management
+
+- **Viewing** a parent topic (`howzit deploy`) shows the parent followed by all of its subtopics. Subtopic headers are drawn with a lighter rule so the nesting is visible.
+- **Running** a parent topic (`howzit -r deploy`) runs the parent's own tasks first, then each subtopic's tasks in order, including deeper subtopics. Each topic's `@before` prerequisites are shown before its tasks run, and its `@after` notes are shown once it and all of its subtopics have finished. If a task fails, the remaining subtopics are skipped unless you use `--force`.
+- Subtopics are still topics in their own right. `howzit -r upload` runs just that subtopic.
+- When showing all topics (`howzit` with no arguments), subtopics only appear under their parents instead of being repeated. `howzit -l` indents subtopics under their parents.
+- `@include(Deploy)` from another topic runs the parent and all of its subtopics.
 
 You can also define metadata before the first heading using MultiMarkdown-style key/value lines:
 
