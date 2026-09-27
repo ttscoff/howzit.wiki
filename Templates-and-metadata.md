@@ -76,3 +76,29 @@ Pull topics from other build note files or project directories using an `include
 
 This differs from `@include(TOPIC)`, which imports tasks from another topic at run time, and from `--stack` / `include_upstream`, which only walk parent directories from the current working directory.
 
+## Default topics (`default:`)
+
+Use a `default:` metadata key to define which topics run when you use `howzit -r` without naming a topic:
+
+    default: Build, Test, Deploy
+
+    # My Project
+
+    ## Build
+    ...
+
+With that in place, either of these runs Build, then Test, then Deploy:
+
+    howzit -r
+    howzit -r default
+
+- **Topic matching** -- each entry is matched the same way as topics on the command line. If an entry matches more than one topic, the first match is used (like `@include`), so no menu interrupts the run.
+- **Arguments** -- add arguments in square brackets to fill a topic's [[Variables]], using the same syntax as `@include`: `default: Build, Deploy[production, fast]`. Commas inside the brackets separate that topic's arguments. Topics without brackets run with no arguments.
+- **Missing topics** -- an entry that doesn't match any topic shows an error, and the rest still run. If none of the entries match, howzit exits with an error.
+- **Failures** -- the topics run as a multi-topic run, so the first failed task stops everything after it unless you use `--force`. See [Failures and the run report](@commands#failures-and-the-run-report).
+- **Viewing** -- `default:` only affects running. `howzit` with no arguments still displays all topics.
+
+Without a `default:` key, `howzit -r` with no topic displays all topics instead of running anything.
+
+Because `default` is treated as a keyword when running, a topic titled "Default" can't be run with `howzit -r default`. Use a more specific search, or rename the topic.
+
