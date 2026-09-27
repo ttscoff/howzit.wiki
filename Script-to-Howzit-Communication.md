@@ -252,7 +252,7 @@ echo "LOG:info:Found $COUNT JavaScript files ($SIZE total)" >> "$HOWZIT_COMM_FIL
    - Variables set by scripts are processed **after** the script completes
    - Variables are **NOT** available in `${VAR}` substitutions in the command line of the same script that sets them (variable substitution happens when the task is created, before execution)
    - Variables **ARE** available in `${VAR}` substitutions in **subsequent tasks** within the same topic
-   - Variables are **NOT** exported as environment variables to other scripts automatically (scripts can export them themselves if needed)
+   - Subsequent shell run blocks (`sh`, `bash`, `zsh`, or no hashbang) receive them as environment variables (see [Shell run blocks](Variables#shell-run-blocks)). Scripts run with `@run(...)` and run blocks in other languages don't get them in their environment; use `${VAR}` in the command or script text instead
 
 4. **Variable Names**: Variable names must match the pattern `[A-Z0-9_]+` (uppercase letters, numbers, and underscores).
 
@@ -323,7 +323,7 @@ Variables set via script communication work exactly like variables from topic me
 
 **Important**: Variables set by a script are only available in tasks that run **after** that script completes. They cannot be used in:
 - The command line of the script that sets them (variable substitution happens before the script runs)
-- The same script's environment (variables are not automatically exported as environment variables)
+- The same script's environment (a script can't read back a variable it just set with `set_var`, though later shell run blocks will see it as an environment variable)
 
 Variables are merged into `Howzit.named_arguments`, so later variables override earlier ones with the same name.
 

@@ -154,6 +154,8 @@ Example with Ruby:
 
 Multiple blocks can be included in a topic. @commands take priority over code blocks and will be run first if they exist in the same topic.
 
+**Variables in shell blocks**: Shell run blocks (`sh`, `bash`, `zsh`, or no hashbang) receive Howzit variables as environment variables instead of having `${VAR}` rewritten in the script text, so your script's own variables and parameter expansions like `${VAR:-default}` work normally. See [Shell run blocks](Variables#shell-run-blocks) for details.
+
 Scripts can communicate back to Howzit while running, sending log messages and setting variables. See [[Script-to-Howzit-Communication]] for details on helper scripts and communication methods.
 
 ## Failures and the run report

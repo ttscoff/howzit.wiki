@@ -11,7 +11,7 @@ Then you would run it on the command line using:
 
 This would execute the command as `./myscript.sh -x arg\ 1 arg2`.
 
-Placeholders can be used in both commands and run blocks. If a placeholder doesn't have an argument supplied, it's not replaced (e.g. leaves `$2` in the command).
+Placeholders can be used in `@run` commands and run blocks. If a placeholder doesn't have an argument supplied, it's not replaced (e.g. leaves `$2` in the command), and `$@`/`$*` are only replaced when arguments were passed. Shell run blocks work a little differently: the arguments are passed to the script itself, so `$1` and `"$@"` behave like they do in any shell script. See [Shell run blocks](#shell-run-blocks) below.
 
 Numeric placeholders can also have default (fallback) values assigned in the case that no argument is provided when running. To do so, refer to them with the syntax `${1:DEFAULT VALUE}`. See below for more details.
 
@@ -75,3 +75,42 @@ The `@set_var` directive supports command substitution, allowing you to set vari
     @set_var(BUILD_DATE, $(date +%Y-%m-%d))
 
 Variables set with `@set_var` work identically to variables set by scripts using `set_var` - they're available as `${VAR}` in all subsequent directives and conditional blocks. See [[@commands]] for complete details on the `@set_var` directive.
+
+## Shell run blocks
+
+Shell scripts use `${VAR}` for their own variables, so Howzit doesn't rewrite `${...}` in shell run blocks. Instead, it passes its variables to the script as environment variables and lets the shell do the expanding. This applies to run blocks with a `sh`, `bash`, `zsh`, `dash`, or `ksh` hashbang, and to blocks with no hashbang (which run with `sh`).
+
+    ## Deploy (target:staging)
+
+    ```run
+    #!/bin/bash
+    for file in dist/*; do
+      echo "Uploading ${file} to ${target}"
+    done
+    echo "Using ${API_KEY:-no key} from the environment"
+    ```
+
+In that block:
+
+- `${target}` is the Howzit variable from the topic title, available in the script's environment.
+- `${file}` is the script's own loop variable. Howzit variables never clobber variables the script sets itself. If the script assigns a variable with the same name as a Howzit variable, the script's value wins.
+- `${API_KEY:-no key}`, substrings like `${VAR:0:3}`, and everything else in the shell's parameter expansion toolbox work normally, and so do regular environment variables like `${HOME}`.
+- Arguments passed after `--` on the command line are the script's arguments, so `$1`, `$#`, and `"$@"` work as usual (and inside shell functions, `$1` is the function's argument, as you'd expect).
+
+All Howzit variables are passed this way: topic title variables, metadata, `@set_var`, and variables set by earlier scripts with `set_var`.
+
+Howzit-style defaults still work. `${name:default}` is converted to the shell's `${name:-default}` before the script runs. The one catch is a substring with a variable offset, like `${str:start}`, which looks the same as a Howzit default. Write it as `${str:$start}` or `${str: start}` instead.
+
+Since the shell is doing the expansion, normal shell quoting rules apply: `'${target}'` in single quotes is literal text, not the variable's value.
+
+Run blocks in other languages (Ruby, Python, Perl, Node, fish) still get `${VAR}` replaced in the script text before it runs.
+
+To go back to text substitution for shell blocks too, set `:shell_variables: substitute` in your [[Configuration]].
+
+## Escaping placeholders
+
+In `@run`, `@copy`, and anywhere else Howzit replaces `${VAR}` in text, use `$${VAR}` to pass `${VAR}` through to the shell untouched. This is only needed when a Howzit variable has the same name as a shell or environment variable you want the shell to expand:
+
+    @run(echo "Howzit's ${file}, the shell's $${file}")
+
+Placeholders Howzit doesn't know about are always left alone, so `@run(echo ${HOME})` works without escaping. So do shell expansions like `${VAR:-default}` when `VAR` isn't a Howzit variable.

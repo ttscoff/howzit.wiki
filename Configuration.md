@@ -14,6 +14,7 @@ Some of the command line options can be set as defaults. The first time you run 
     :output_title: false
     :pager: auto
     :paginate: true
+    :shell_variables: env
     :show_all_code: false
     :show_all_on_error: false
     :stack: false
@@ -31,6 +32,8 @@ If `:paginate:` is true, the `:pager:` option will be used to determine the tool
 `:highlighter:` and `:pager:` can be set to `auto` (default) or a command of your choice for markdown highlighting and pagination.
 
 `:matching:` can be "partial", "beginswith", "fuzzy" or "exact" (see below).
+
+`:shell_variables:` controls how Howzit variables reach shell run blocks (`sh`, `bash`, `zsh`, etc.). With `env` (the default), variables are passed as environment variables and `${...}` in the script is left for the shell to expand, so scripts can use their own variables and parameter expansions freely. With `substitute`, Howzit replaces `${VAR}` in the script text before running it, which was the behavior before 2.1.46. See [Shell run blocks](Variables#shell-run-blocks).
 
 The optional `:metadata:` section lets you define *global* metadata that is applied to every build note. Keys here are treated the same as metadata defined at the top of a build notes file, but with lower precedence: values in the build note itself override config-level values. This is handy for things like a default `author`, `license`, or other project-wide fields you want available for variable substitution (`${author}`, `${license}`, etc.) without repeating them in every file.
 
