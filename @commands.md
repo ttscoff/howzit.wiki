@@ -105,6 +105,15 @@ You can include commands that can be executed by howzit. Commands start at the b
 
     This is generally used for a checklist of tasks that must be handled manually after the automation runs. Any @directives inside this box will be displayed raw, and the will be executed in line with everything else.
 
+### @before and @after in nested runs
+
+When the topic you run has [subtopics](Anatomy-of-a-build-notes-file#subtopics) or uses `@include`, howzit collects the `@before` and `@after` blocks from all of them:
+
+- All `@before` blocks are shown together in one box before anything runs, followed by a single "Have the above prerequisites been met?" prompt.
+- All `@after` blocks are shown together in one box once the whole run has finished.
+
+Blocks appear in document order: the topic's own block first, then blocks from topics it includes (in the order of the `@include` lines), then blocks from its subtopics. Variables in the blocks are filled in, including arguments passed to an included topic with `@include(Topic [arg])`. If a task fails and later subtopics are skipped, their `@after` notes are still shown. A topic that's included more than once only contributes its blocks once.
+
 ## Adding Titles
 
 When displaying a topic, howzit can display a title instead of the contents of a directive. Any text after the closing parenthesis will be considered the task title.

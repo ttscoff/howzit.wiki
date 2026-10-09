@@ -53,7 +53,7 @@ A deeper header following a topic becomes a subtopic of it. An h3 (`###`) after 
     ## Package management
 
 - **Viewing** a parent topic (`howzit deploy`) shows the parent followed by all of its subtopics. Subtopic headers are drawn with a lighter rule so the nesting is visible.
-- **Running** a parent topic (`howzit -r deploy`) runs the parent's own tasks first, then each subtopic's tasks in order, including deeper subtopics. Each topic's `@before` prerequisites are shown before its tasks run, and its `@after` notes are shown once it and all of its subtopics have finished. If a task fails, the remaining subtopics are skipped unless you use `--force`.
+- **Running** a parent topic (`howzit -r deploy`) runs the parent's own tasks first, then each subtopic's tasks in order, including deeper subtopics. The `@before` prerequisites from the parent and all of its subtopics are shown together in one box before anything runs, with a single confirmation prompt, and all of their `@after` notes are shown together in one box at the end (see [@before and @after](@commands#before-and-after-in-nested-runs)). If a task fails, the remaining subtopics are skipped unless you use `--force`.
 - Subtopics are still topics in their own right. `howzit -r upload` runs just that subtopic.
 - When showing all topics (`howzit` with no arguments), subtopics only appear under their parents instead of being repeated. `howzit -l` indents subtopics under their parents.
 - `@include(Deploy)` from another topic runs the parent and all of its subtopics.
