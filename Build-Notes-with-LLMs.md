@@ -1,0 +1,1 @@
+If you want to generate a buildnotes.md file from a project using an LLM, point it at <https://raw.githubusercontent.com/wiki/ttscoff/howzit/LLM.txt> as a source for instructions. This covers all of the syntax that Howzit uses and will provide enough context to generate useful build notes with runnable topics.
