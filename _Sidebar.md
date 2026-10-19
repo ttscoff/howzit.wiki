@@ -10,6 +10,7 @@
 * [[Configuration]]
 * [[Theming]]
 * [[Shell integration]]
+* [[Build Notes with LLMs]]
 * [[Similar projects]]
 * [[Recent Changes]]
 
