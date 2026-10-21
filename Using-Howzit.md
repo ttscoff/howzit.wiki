@@ -63,7 +63,7 @@ Other options:
 
             --[no-]color                 Colorize output (default on)
             --header-format TYPE         Formatting style for topic titles (border, block)
-            --[no-]md-highlight          Highlight Markdown syntax (default on), requires mdless or mdcat
+            --[no-]md-highlight          Highlight Markdown syntax (default on), prefers apex, then mdcat or mdless
             --[no-]pager                 Paginate output (default on)
             --show-code                  Display the content of fenced run blocks
         -t, --title                      Output title with build notes

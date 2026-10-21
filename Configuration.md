@@ -103,8 +103,11 @@ If you're defining your own, make sure to include any flags necessary to handle 
 
 If set to `auto` howzit will look for markdown highlighters in this order, using the first it finds available:
 
+- apex (`apex -t terminal256 --no-paginate`)
 - mdcat
-- mdless
+- mdless (`mdless --no-pager`)
+
+The howzit gem installs mdless, so highlighting works even when apex is not on your PATH. Apex is used instead when it is installed. Setting `:highlighter:` to `apex` on its own is enough: howzit adds `-t terminal256 --no-paginate` so the output is terminal color instead of Apex's HTML default. Include your own `-t` or `--to` only if you want a different format.
 
 If you're combining a highlighter with howzit's pagination, include any flags needed to disable the highlighter's pagination (e.g. `mdless --no-pager`).
 
